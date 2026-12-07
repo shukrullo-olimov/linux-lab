@@ -14,4 +14,5 @@ networking and firewall, SSH keys, disks and LVM, Bash scripting.
 
 ## Progress
 - [x] Day 0: lab setup (VM, SSH access, VS Code Remote-SSH, checkpoint)
-- [ ] Day 1: shell and filesystem
+- [x] Day 1: shell and filesystem
+- [ ] Day 2: users and permissions
