@@ -41,7 +41,7 @@ cut -d: -f7 /etc/passwd | sort | uniq -c | sort -nr
 
 **`auth.log` tahlili** (`sudo cut -d' ' -f5- /var/log/auth.log | sort | uniq -c | sort -nr | head`): eng köp takrorlangani `session closed for user root` (38) va `session opened for user root(uid=0) by root(uid=0)` (33). Ular `sudo`/tizim jarayonlari ochgan va yopgan sessiyalar. `session opened for user student ... by student(uid=0)` (17) — student uchun sessiyalar (taxminan SSH kirishlarim va tizim sessiyalari). `listening on port 22` — sshd ishga tushishi.
 
-**`journalctl -n 200`** natijasi: `sysstat-collect.service` tez-tez ishga tushadi (statistikani yig'ish), `fwupd-refresh.service` firmware metadata'sini yangilaydi, `chronyd` vaqtni sinxronlaydi (`2.ntp.ubuntu.com`).
+**`journalctl -n 200`** natijasi: `sysstat-collect.service` tez-tez ishga tushadi (statistikani yiğish), `fwupd-refresh.service` firmware metadata'sini yangilaydi, `chronyd` vaqtni sinxronlaydi (`2.ntp.ubuntu.com`).
 
 ## PowerShell ↔ Bash
 | PowerShell | Bash |
@@ -60,4 +60,4 @@ PowerShell buyruqlar orasida obyektlarni, Bash esa matnni uzatadi.
 - `notes` papkasini ichma-ich yaratib qöygandim (`notes/notes/`), `mv` va `rmdir` bilan tuzatdim.
 - Faylda oxirgi satr newline bilan tugamasa, `cat` natijasi keyingi prompt bilan yopishib qoladi. VS Code'da "Insert Final Newline" ni yoqdim.
 - Markdown'da kod bloklari (```) va `~` belgisini backtick ichida yozish kerak, bölmasa matn chizilib qoladi.
-- Dastlab "kök disk" deb yozgandim, tög'risi — root filesystem (`/`).
+- Dastlab "kök disk" deb yozgandim, töğrisi — root filesystem (`/`).
