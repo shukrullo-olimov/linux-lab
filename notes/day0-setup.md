@@ -16,7 +16,7 @@ flowchart LR
 | Host | Windows 11, Hyper-V Manager |
 | VM | `VMubuntu01`, Generation 2 |
 | Guest OS | Ubuntu Server 26.04.1 LTS (Resolute Raccoon) |
-| Resurslar | 4096 MB (hozir ~3.3 GiB RAM (`free -h`)), root volume 30G (hozir 14G (`df -h`)) |
+| Resurslar | RAM 4096 MB (Linux'da `free -h` ~3.3 GiB körsatadi); virtual disk 30G, root volume (LVM) 14G (`df -h`) |
 | Tarmoq | Hyper-V **Default Switch** (NAT), DHCP |
 | Foydalanuvchi | `student` |
 | Boshqaruv | SSH (Windows Terminal), VS Code Remote-SSH |
@@ -26,7 +26,7 @@ flowchart LR
 
 ### 1. VM yaratish (Hyper-V)
 - Ubuntu Server LTS ISO'ni yukladim va Hyper-V Manager'da yangi VM yaratdim: **Generation 2**, tarmoq **Default Switch**, ISO DVD'ga ulangan.
-- Generation 2 VM'da **Secure Boot shablonini "Microsoft UEFI Certificate Authority"** ga turganini tekshirdim (agar shunday bölmasa Ubuntu yuklanmaydi).
+- Generation 2 VM'da Secure Boot shabloni **"Microsoft UEFI Certificate Authority"** ga qöyilganini tekshirdim (aks holda Ubuntu yuklanmaydi).
 
 ### 2. Ubuntu Server örnatish
 - Til va klaviatura, tarmoq DHCP orqali (Default Switch NAT, `172.28.x.x`), disk: guided storage (LVM).
@@ -43,7 +43,7 @@ sudo apt update && sudo apt upgrade -y
 sudo reboot
 sudo poweroff
 ```
-- `Use avtomatik checkpoint` ni ham öchirib qöydim va Hyper-V özi yaratgan **`Automatic Checkpoint`**"ni öchirdim, chunki unga **Revert** qilish Ubuntu örnatilishidan oldingi holatga qaytarar edi..
+- `Use automatic checkpoints` belgisini öchirdim va Hyper-V özi yaratgan **`Automatic Checkpoint`** ni ham öchirdim: unga **Revert** qilish Ubuntu örnatilishidan oldingi holatga qaytarar edi.
 - 53 ta yangilanishni örnatdim, VM'ni **reboot** qildim va checkpoint tozaroq bölishi uchun uni öchirib qöydim. 
 - **`00-clean-install`** checkpoint'ini yaratdim. 
 
@@ -67,23 +67,50 @@ git --version
 Natija: `/home/student`, `ubuntu01`, `/bin/bash`, `git version 2.53.0`.
 
 ### 7. Git va GitHub
+
+**7.1. Git'ni sozlash** (VM'da, bir marta):
 ```bash
 git config --global user.name "Shukrullo Olimov"
 git config --global user.email "<GitHub noreply email>"
 git config --global init.defaultBranch main
-ssh-keygen -t ed25519 -C "linux-lab-vm"
-ssh -T git@github.com
+git config --global --list
+```
+- Commit'larda ism va email yoziladi, shuning uchun GitHub'ning yashirin (noreply) manzilini ishlatdim.
+
+**7.2. GitHub'da repozitoriy yaratish:** New repository → `linux-lab`, **public**, README / .gitignore / license **belgilanmagan** (bösh repozitoriy).
+
+**7.3. Papkalar va lokal repozitoriy:**
+```bash
+mkdir -p ~/linux-lab/{notes,scripts,configs}
+cd ~/linux-lab
+touch scripts/.gitkeep configs/.gitkeep
 git init
+```
+- Bösh papkalar Git'da kuzatilmaydi, shuning uchun `scripts/.gitkeep` va `configs/.gitkeep` fayllarini qöydim.
+- VS Code'da papkani ochib, `README.md` va `notes/day0-setup.md` fayllarini yozdim. Ichma-ich `notes/notes/` papkasini `mv` va `rmdir` bilan tuzatdim ("Muammolar" jadvaliga qarang).
+
+**7.4. SSH kalit va GitHub'ga ulanish:**
+```bash
+ssh-keygen -t ed25519 -C "linux-lab-vm"
+cat ~/.ssh/id_ed25519.pub
+ssh -T git@github.com
+```
+- `ssh-keygen` kalitni `~/.ssh/` ga yozadi: `id_ed25519` — maxfiy (hech kimga bermayman va commit qilmayman), `id_ed25519.pub` — ochiq.
+- `cat` bilan ochiq kalitni körib, uni GitHub → Settings → SSH and GPG keys ga qöshdim.
+- `ssh -T` birinchi marta host fingerprint'ini söradi, `yes` deb javob berdim. Natija: muvaffaqiyatli autentifikatsiya xabari.
+
+**7.5. Birinchi commit va push:**
+```bash
+git status
 git add .
+git status
 git commit -m "Add README and Day 0 notes"
 git remote add origin git@github.com:shukrullo-olimov/linux-lab.git
 git push -u origin main
+git log --oneline
 ```
-- GitHub'da bösh **public** `linux-lab` repozitoriysini yaratdim.
-- `ssh-keygen` kalitni `~/.ssh/` ga yozadi: `id_ed25519` — maxfiy (hech kimga bermayman va commit qilmayman), `id_ed25519.pub` — ochiq, uni GitHub → Settings → SSH and GPG keys ga qöshdim.
-- `ssh -T git@github.com` muvaffaqiyatli autentifikatsiyani tasdiqladi.
-- Bösh papkalar Git'da kuzatilmaydi, shuning uchun `configs/.gitkeep` va `scripts/.gitkeep` fayllarini qöydim.
-- Birinchi commit: `064bdfb`.
+- `git status` ni `add` dan oldin va keyin ishlatib, fayllar "untracked" dan "to be committed" ga ötganini kördim.
+- Birinchi commit: `064bdfb`. `git push -u` main tarmog'ini `origin/main` ga bog'ladi, keyingi safar faqat `git push` yetadi.
 
 ## Tekshiruv
 | Tekshiruv | Natija |
@@ -100,13 +127,13 @@ git push -u origin main
 | Muammo | Sabab / yechim |
 |---|---|
 | Qora ekran, `waiting for cloud-init` | kutdim va RAM ni kengaytirib qayta ishga tushirdim |
-| `ssh student@<IP>` | `<IP>` bilan ham, `ubuntu01.mshome.net` bilan ham ulandim  |
-| VM IP'si **`reboot`** dan keyin özgardi | shuning uchun har safar yangi IP'ni aniqlab kirishdan köra Default Switch DHCP: `ubuntu01.mshome.net` nomi bilan ulanish qulay |
+| `ssh student@<IP>` xato berdi (`The syntax of the command is incorrect`) | `<IP>` namuna belgi edi, uni haqiqiy manzil bilan almashtirish kerak. `ip -br a` dan IP'ni aniqlab ulandim |
+| VM IP'si `reboot` dan keyin özgardi | Default Switch DHCP har safar boshqa IP berishi mumkin, shuning uchun `ubuntu01.mshome.net` nomi bilan ulanaman |
 | `notes/notes/` ichma-ich papka qilib yubordim | `mv` va `rmdir` bilan tuzatdim |
 | Markdown'da `~` matnni chizib qöydi | backtick ichida yozish kerak ekan (`` `~` ``) |
 
 ## Xulosalar
-- Checkpoint — zaxira nusxa (backup) emas, U xuddi "Ctrl+Z"; xavfli ish oldidan checkpopint qilib qöyish kerak.
+- Checkpoint — zaxira nusxa (backup) emas, u xuddi "Ctrl+Z" kabi; xavfli ish oldidan checkpoint qilib qöyish kerak.
 - Hyper-V Default Switch IP'ni özgartirishi mumkin, nomdan foydalanish ishonchliroq.
 - Maxfiy SSH kalit hech qachon repozitoriyga tushmasligi kerak, `ssh-keygen` uni `~/.ssh/` ga yozadi.
 - Git sikli: `git add` → `git commit` → `git push`.

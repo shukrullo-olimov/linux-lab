@@ -13,6 +13,6 @@ Shell and filesystem, users and permissions, packages and systemd,
 networking and firewall, SSH keys, disks and LVM, Bash scripting.
 
 ## Progress
-- [x] Day 0: lab setup (VM, SSH access, VS Code Remote-SSH, checkpoint)
-- [x] Day 1: shell and filesystem
+- [x] [Day 0: lab setup](notes/day0-setup.md)
+- [x] [Day 1: shell and filesystem](notes/day1.md)
 - [ ] Day 2: users and permissions
